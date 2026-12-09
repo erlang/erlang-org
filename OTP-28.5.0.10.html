@@ -1,0 +1,182 @@
+---
+layout: patch
+name: 28.5.0.10
+release: 28
+html_url: https://github.com/erlang/otp/releases/tag/OTP-28.5.0.10
+published_at: 2026-12-09T13:29:03Z
+tag_name: OTP-28.5.0.10
+src: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_src_28.5.0.10.tar.gz
+erlang_download_readme_md: https://erlang.org/download/OTP-28.5.0.10.README.md
+erlang_download_readme: https://erlang.org/download/OTP-28.5.0.10.README
+readme: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/OTP-28.5.0.10.README
+html: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_doc_html_28.5.0.10.tar.gz
+man: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_doc_man_28.5.0.10.tar.gz
+win32_exe: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_win32_28.5.0.10.exe
+win32_zip: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_win32_28.5.0.10.zip
+win64_exe: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_win64_28.5.0.10.exe
+win64_zip: https://github.com/erlang/otp/releases/download/OTP-28.5.0.10/otp_win64_28.5.0.10.zip
+Applications:
+  POTENTIALINCOMPATIBILITIES:
+    pre: ""
+    post: ""
+    mode: "markdown"
+    tickets:
+      OTP-20184:
+        release_note: "Fixed a vulnerability in the SFTP server where, with the `root` option set,\nfile operations could access files outside the root directory by following\nsymbolic links. Paths received from the client were only checked textually\nagainst the root, so an existing symbolic link inside the root that pointed\noutside it could be used to read, create, modify and delete files outside the\nroot. The server now resolves symbolic links in every path a client request\noperates on and refuses the operation, as if the path did not exist, if the\nresolved path is outside the root directory. Symbolic link loops and paths\nthat require following more than 32 symbolic links are also refused.\n\nAs a consequence, symbolic links inside the SFTP root that point outside it\ncan no longer be followed by SFTP clients. Such links can still be renamed and\nremoved. Deployments that rely on such links, for example to expose shared\ndirectories inside the root, need to replace them with bind mounts or an\nequivalent mechanism, or move the target inside the root.\n\nWhen the `root` option is set, custom file handlers, given with the\n`file_handler` option, are now called with `read_link/2` for each component of\nevery path that a client request operates on. Before, `read_link/2` was used\nonly for READLINK and REALPATH requests and for resolving the root directory.\nFor a path that exists but is not a symbolic link, `read_link/2` must return\n`{error, einval}`, as `file:read_link/1` does, also if the file server has no\nsymbolic links. A handler that returns another error in that case, for example\n`enotsup` or `enoent`, makes every request that takes a path fail. Handlers\nthat delegate `read_link/2` to `ssh_sftpd_file` are not affected."
+        Applications: "ssh"
+        RelatedIds: "[GH-SA-3mmc-xjxm-qx9w], [PR-12244], [CVE-2026-116963]\n\n[CVE-2026-116963]: https://nvd.nist.gov/vuln/detail/CVE-2026-116963\n[GH-SA-3mmc-xjxm-qx9w]: https://github.com/erlang/otp/issues/SA-3mmc-xjxm-qx9w\n[PR-12244]: https://github.com/erlang/otp/pull/12244"
+  compiler-9.0.6.5:
+    pre: "The compiler-9.0.6.5 application can be applied independently of other\napplications on a full OTP 28 installation."
+    post: "> #### Full runtime dependencies of compiler-9.0.6.5\n>\n> crypto-5.1, erts-13.0, kernel-8.4, stdlib-6.0"
+    mode: "markdown"
+    tickets:
+      OTP-20589:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "The destructive update pass in the compiler has been disabled by default due\nto security risks."
+        RelatedIds: "[GH-SA-75q3-ppwc-2ghp], [PR-20589], [CVE-2026-133560]\n\n[CVE-2026-133560]: https://nvd.nist.gov/vuln/detail/CVE-2026-133560\n[GH-SA-75q3-ppwc-2ghp]: https://github.com/erlang/otp/issues/SA-75q3-ppwc-2ghp\n[PR-20589]: https://github.com/erlang/otp/pull/20589"
+  erts-16.4.0.9:
+    pre: "The erts-16.4.0.9 application can be applied independently of other applications\non a full OTP 28 installation."
+    post: "> #### Full runtime dependencies of erts-16.4.0.9\n>\n> kernel-9.0, sasl-3.3, stdlib-4.1"
+    mode: "markdown"
+    tickets:
+      OTP-20539:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "Memory barrier fixes for AArch64 and PowerPC.\n\nConstruction of atomics with full memory barriers based on acquire/release\nprimitives did not get strong enough memory barriers. The C11 definition, used\nby gcc atomic builtins, of acquire/release barriers for atomic operations\ndiffered from the ERTS definition. The ERTS definition has now been closer\naligned with the C11 definition, and the affected code has been adjusted.\nAffected platforms:\n\n- AArch64 when built with GCC 8.3 or later, and macOS on Apple silicon when\n  built with Apple clang 12 or later: the compare-and-exchange and exchange\n  operations.\n- 64-bit PowerPC when built with GCC 9.3 or later: the compare-and-exchange,\n  exchange, add, increment, decrement, and bitwise and/or operations.\n- Other platforms when built with\n  `--enable-trust-gcc-atomic-builtins-memory-barriers`.\n\nOTP's own native implementation for 32-bit PowerPC compare-and-exchange with\nacquire barrier, increment, and decrement have also been fixed.\n\nx86/x86_64, arm32 and SPARC were not affected."
+        RelatedIds: "[PR-12324], [PR-12343]\n\n[PR-12324]: https://github.com/erlang/otp/pull/12324\n[PR-12343]: https://github.com/erlang/otp/pull/12343"
+      OTP-20574:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "A bug in the packet parsing in inet_drv.c (default sockets) for TCP sockets\nusing the option combination `{read_ahead,false}`, some particular\n`{packet,Type}` option and/or a small `{buffer,Size}` options could enables a\npeer connecting to a TCP listening socket to crash the VM, or for a server\nthat happens to send back unfortunate parts of the received data to the peer,\nperform a Remote Code Execution attack.\n\nThis bug has now been fixed.\n\nSee the GitHub Security Advisory [GHSA-2vvw-vjfq-f59r] for details.\n\n[GHSA-2vvw-vjfq-f59r]: https://github.com/erlang/otp/security/advisories/GHSA-2vvw-vjfq-f59r"
+        RelatedIds: "[GH-SA-2vvw-vjfq-f59r], [PR-12293], [CVE-2026-128875]\n\n[CVE-2026-128875]: https://nvd.nist.gov/vuln/detail/CVE-2026-128875\n[GH-SA-2vvw-vjfq-f59r]: https://github.com/erlang/otp/issues/SA-2vvw-vjfq-f59r\n[PR-12293]: https://github.com/erlang/otp/pull/12293"
+      OTP-20583:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "A function call\n`erlang:decode_packet(4, <<Size1:32, ...>>, [{packet_size,Size2}])` with\n`Size1` and `Size2` in the range UINT_MAX-2 .. UINT_MAX can return a broken\nbinary that exposes VM memory after the allocated actual content, causes the\nVM to run out of memory, or crashes the VM when reading from the binary.\n\nThis also applies to `gen_tcp` and `ssl` sockets that use the corresponding\noptions, since that may call the vulnerable function. `gen_tcp` sockets with\n`{inet_backend,inet}`, the default, do not expose VM memory, \"just\" crash the\nVM with a ridiculously large memory allocation.\n\nThis bug has now been corrected.\n\nSee GitHub Security Advisory [GHSA-jg9p-6p65-g6mj].\n\n[GHSA-jg9p-6p65-g6mj]: https://github.com/erlang/otp/security/advisories/GHSA-jg9p-6p65-g6mj"
+        RelatedIds: "[GH-SA-jg9p-6p65-g6mj], [PR-12294], [CVE-2026-133565]\n\n[CVE-2026-133565]: https://nvd.nist.gov/vuln/detail/CVE-2026-133565\n[GH-SA-jg9p-6p65-g6mj]: https://github.com/erlang/otp/issues/SA-jg9p-6p65-g6mj\n[PR-12294]: https://github.com/erlang/otp/pull/12294"
+      OTP-20585:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "A bug with certain binary matching in the x86-64 JIT has been fixed.\nPreviously, when a skipped binary segment has a variable size and a unit\ngreater than 1, for example `<<_:Size/binary, Rest/binary>>`, and\n`Size * Unit` is in the range [2^59, 2^60), the match could succeed when it\nshould fail."
+        RelatedIds: "[GH-SA-w529-g9cj-9xcv], [PR-12290], [CVE-2026-125415]\n\n[CVE-2026-125415]: https://nvd.nist.gov/vuln/detail/CVE-2026-125415\n[GH-SA-w529-g9cj-9xcv]: https://github.com/erlang/otp/issues/SA-w529-g9cj-9xcv\n[PR-12290]: https://github.com/erlang/otp/pull/12290"
+      OTP-20595:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "Fixed a bug that potentially could cause process locks to be handed over to\nanother thread without ensuring that all memory operations were ordered\nproperly on architectures with weak memory order such as ARM and PowerPC."
+        RelatedIds: "[GH-12178], [PR-12325]\n\n[GH-12178]: https://github.com/erlang/otp/issues/12178\n[PR-12325]: https://github.com/erlang/otp/pull/12325"
+      OTP-20370:
+        type: "## Improvements and New Features"
+        release_note: "Improved memory barriers on aarch64 when compiling OTP with clang 17 or later."
+        RelatedIds: "[PR-11977]\n\n[PR-11977]: https://github.com/erlang/otp/pull/11977"
+  public_key-1.20.3.8:
+    pre: "Note! The public_key-1.20.3.8 application _cannot_ be applied independently of\nother applications on an arbitrary OTP 28 installation.\n\n       On a full OTP 28 installation, also the following runtime\n       dependency has to be satisfied:\n       -- crypto-5.8 (first satisfied in OTP 28.3)"
+    post: "> #### Full runtime dependencies of public_key-1.20.3.8\n>\n> asn1-5.0, crypto-5.8, erts-13.0, kernel-8.0, stdlib-4.0"
+    mode: "markdown"
+    tickets:
+      OTP-20575:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "Hardening of public_key:pkix_verify_hostname_match_fun(https) that now applies\nstricter wildcard rules when matching a certificate's DNS name against a host\nname. To make sure it complies with RFC 6125 #6.4.3, which HTTP refers to\nthrough RFC 9110 #4.3.4."
+        RelatedIds: "[PR-12292]\n\n[PR-12292]: https://github.com/erlang/otp/pull/12292"
+      OTP-20581:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "`public_key:pkix_path_validation/3` now intersects the permitted name\nconstraints of all CA certificates in a chain as required by RFC 5280.\nPreviously, when a CA permitted several subtrees of the same name type and a\nsubordinate CA permitted only some of them, the subtrees the subordinate CA\ndropped were still accepted, so the subordinate CA could issue certificates\nfor names it was constrained out of. This affected DNS name, email address and\nURI name constraints, and therefore also certificate verification in `ssl`.\n\nChains in which a subordinate CA narrows a subtree permitted by a CA above it,\nfor example from `example.com` to `host.example.com`, are now accepted; they\nwere previously rejected. A certificate with an empty subject is no longer\nchecked against directory name constraints, as RFC 5280 specifies; its subject\nalternative names are still checked.\n\nThe bug has existed since OTP R13B03."
+        RelatedIds: "[GH-SA-c27v-55x7-wfvf], [PR-12309], [CVE-2026-129343]\n\n[CVE-2026-129343]: https://nvd.nist.gov/vuln/detail/CVE-2026-129343\n[GH-SA-c27v-55x7-wfvf]: https://github.com/erlang/otp/issues/SA-c27v-55x7-wfvf\n[PR-12309]: https://github.com/erlang/otp/pull/12309"
+      OTP-20597:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "The signature algorithm identifier of a certificate, CRL or OCSP response is\nnow checked against the public key of the signer, and for certificates and\nCRLs it must also equal the signature algorithm in the signed part. Previously\na certificate issued by an ML-DSA, SLH-DSA or EdDSA key could be presented\nwith a different signature algorithm than the one it was signed with, so that\nthe `signature_algs_cert` and `signature_algs` options of `ssl` did not\nrestrict the accepted parameter sets as intended in TLS 1.3. Such\ncertificates, CRLs and OCSP responses are now rejected.\n\n`public_key:pkix_sign/2` now raises an error exception with reason\n`{badarg, SignatureAlgorithm}` if the signature algorithm in the\n`#'OTPTBSCertificate'{}` record cannot be used with the signing key."
+        RelatedIds: "[GH-SA-89j7-9chq-5cc9], [PR-12321], [CVE-2026-130425]\n\n[CVE-2026-130425]: https://nvd.nist.gov/vuln/detail/CVE-2026-130425\n[GH-SA-89j7-9chq-5cc9]: https://github.com/erlang/otp/issues/SA-89j7-9chq-5cc9\n[PR-12321]: https://github.com/erlang/otp/pull/12321"
+  ssh-5.5.2.9:
+    pre: "Note! The ssh-5.5.2.9 application _cannot_ be applied independently of other\napplications on an arbitrary OTP 28 installation.\n\n       On a full OTP 28 installation, also the following runtime\n       dependency has to be satisfied:\n       -- crypto-5.7 (first satisfied in OTP 28.1)"
+    post: "> #### Full runtime dependencies of ssh-5.5.2.9\n>\n> crypto-5.7, erts-14.0, kernel-10.3, public_key-1.6.1, runtime_tools-1.15.1,\n> stdlib-5.0, stdlib-6.0"
+    mode: "markdown"
+    tickets:
+      OTP-20184:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "Fixed a vulnerability in the SFTP server where, with the `root` option set,\nfile operations could access files outside the root directory by following\nsymbolic links. Paths received from the client were only checked textually\nagainst the root, so an existing symbolic link inside the root that pointed\noutside it could be used to read, create, modify and delete files outside the\nroot. The server now resolves symbolic links in every path a client request\noperates on and refuses the operation, as if the path did not exist, if the\nresolved path is outside the root directory. Symbolic link loops and paths\nthat require following more than 32 symbolic links are also refused.\n\nAs a consequence, symbolic links inside the SFTP root that point outside it\ncan no longer be followed by SFTP clients. Such links can still be renamed and\nremoved. Deployments that rely on such links, for example to expose shared\ndirectories inside the root, need to replace them with bind mounts or an\nequivalent mechanism, or move the target inside the root.\n\nWhen the `root` option is set, custom file handlers, given with the\n`file_handler` option, are now called with `read_link/2` for each component of\nevery path that a client request operates on. Before, `read_link/2` was used\nonly for READLINK and REALPATH requests and for resolving the root directory.\nFor a path that exists but is not a symbolic link, `read_link/2` must return\n`{error, einval}`, as `file:read_link/1` does, also if the file server has no\nsymbolic links. A handler that returns another error in that case, for example\n`enotsup` or `enoent`, makes every request that takes a path fail. Handlers\nthat delegate `read_link/2` to `ssh_sftpd_file` are not affected."
+        Tags: "POTENTIAL INCOMPATIBILITY"
+      OTP-20566:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "An SSH client connection crashed when the server answered the Diffie-Hellman\ngroup exchange request with an even modulus. The server received disconnect\ncode 11 with the text \"Internal error\", `ssh:connect/3,4` returned an error\ncontaining a stack trace, and a crash report was logged.\n\nThe client now rejects an even modulus and disconnects with\n`SSH_DISCONNECT_KEY_EXCHANGE_FAILED` (code 3), and `ssh:connect/3,4` returns\n`{error, \"Key exchange failed\"}`. Any other group that `crypto` refuses during\nkey generation now ends the connection the same way, with the reason from\n`crypto` included in the logged disconnect details.\n\nThe problem exists in all supported OTP versions when `crypto` uses OpenSSL\n3.0 or later.\n\nThe client also accepted a group modulus up to 7 bits shorter than the\nrequired minimum size, because it counted the size in whole bytes. Such a\nmodulus is now rejected, and the logged \"group too small\" message reports the\nexact size. This problem exists since the minimum size check was added in OTP\n27.3.4.15, OTP 28.5.0.4 and OTP 29.0.4."
+        RelatedIds: "ERIERL-1381, [PR-12224]\n\n[PR-12224]: https://github.com/erlang/otp/pull/12224"
+      OTP-20590:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "The SSH daemon no longer sends a channel success or failure reply to a\n`subsystem` channel request when the client has set `want_reply` to false, as\nrequired by RFC 4254. The same now applies to `pty-req`, `shell`, `exec` and\n`env` requests that fail because the daemon cannot start a CLI, for example\nwhen it was started with `{ssh_cli, no_cli}`. Previously, a client could take\nthe unsolicited reply as the answer to a later request on the same channel.\n\nThe `subsystem` bug has been present since at least OTP R13B03, and the CLI\nrequest bug since at least OTP 17.0."
+        RelatedIds: "[PR-12254]\n\n[PR-12254]: https://github.com/erlang/otp/pull/12254"
+  ssl-11.6.0.9:
+    pre: "Note! The ssl-11.6.0.9 application _cannot_ be applied independently of other\napplications on an arbitrary OTP 28 installation.\n\n       On a full OTP 28 installation, also the following runtime\n       dependencies have to be satisfied:\n       -- crypto-5.8 (first satisfied in OTP 28.3)\n       -- public_key-1.20.3.8 (first satisfied in OTP 28.5.0.10)"
+    post: "> #### Full runtime dependencies of ssl-11.6.0.9\n>\n> crypto-5.8, erts-16.0, inets-5.10.7, kernel-10.3, public_key-1.20.3.8,\n> runtime_tools-1.15.1, stdlib-7.0"
+    mode: "markdown"
+    tickets:
+      OTP-20593:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "Hardening of TLS-1.2 Check that server key exchange message uses advertised\nalgorithm."
+        RelatedIds: "[PR-12333]\n\n[PR-12333]: https://github.com/erlang/otp/pull/12333"
+      OTP-20596:
+        type: "## Fixed Bugs and Malfunctions"
+        release_note: "Solution for CVE-2026-58227 only mitigated the problem. Handshakes in `ssl`\nwhere the peer sent a certificate chain that was not in order, or that\ncontained extra certificates, could use an excessive amount of CPU time. The\nwork done to build certificate paths from such a chain grew quickly with the\nnumber of certificates sent, so a single handshake could keep the connection\nprocess busy for minutes before it failed. This applied to TLS and DTLS.\n\nThe work is now limited, based on the `depth` option and with a fixed upper\nlimit. Ordered chains, and chains with a few extra or cross-signed\ncertificates, are validated as before. If an unordered chain has more than 30\ndistinct certificates, the certificates sent by the peer are no longer used to\nbuild the path, and the peer certificate is validated against the trusted\ncertificates as if it had been sent alone."
+        RelatedIds: "[GH-SA-2h93-86rm-vw2c], [PR-12320], [CVE-2026-123639]\n\n[CVE-2026-123639]: https://nvd.nist.gov/vuln/detail/CVE-2026-123639\n[GH-SA-2h93-86rm-vw2c]: https://github.com/erlang/otp/issues/SA-2h93-86rm-vw2c\n[PR-12320]: https://github.com/erlang/otp/pull/12320"
+  Thanksto:
+    pre: "Alexandre Rodrigues, Felix Jankowski, Zeyu Zhang"
+    post: ""
+    mode: "markdown"
+    tickets:
+Application:
+  - compiler-9.0.6.5
+  - erts-16.4.0.9
+  - public_key-1.20.3.8
+  - ssh-5.5.2.9
+  - ssl-11.6.0.9
+Date: 2026-12-09
+GitTag: OTP-28.5.0.10
+PatchPackage: OTP 28.5.0.10
+Predecessor: OTP 28.5.0.9
+Release: 28
+Seqnum:
+  - CVE-2026-116963
+  - CVE-2026-123639
+  - CVE-2026-125415
+  - CVE-2026-128875
+  - CVE-2026-129343
+  - CVE-2026-130425
+  - CVE-2026-133560
+  - CVE-2026-133565
+  - ERIERL-1381
+  - GH-12178
+  - GH-SA-2h93-86rm-vw2c
+  - GH-SA-2vvw-vjfq-f59r
+  - GH-SA-3mmc-xjxm-qx9w
+  - GH-SA-75q3-ppwc-2ghp
+  - GH-SA-89j7-9chq-5cc9
+  - GH-SA-c27v-55x7-wfvf
+  - GH-SA-jg9p-6p65-g6mj
+  - GH-SA-w529-g9cj-9xcv
+  - PR-11977
+  - PR-12224
+  - PR-12244
+  - PR-12254
+  - PR-12290
+  - PR-12292
+  - PR-12293
+  - PR-12294
+  - PR-12309
+  - PR-12320
+  - PR-12321
+  - PR-12324
+  - PR-12325
+  - PR-12333
+  - PR-12343
+  - PR-20589
+System: OTP
+TroubleReportId:
+  - OTP-20184
+  - OTP-20370
+  - OTP-20539
+  - OTP-20566
+  - OTP-20574
+  - OTP-20575
+  - OTP-20581
+  - OTP-20583
+  - OTP-20585
+  - OTP-20589
+  - OTP-20590
+  - OTP-20593
+  - OTP-20595
+  - OTP-20596
+  - OTP-20597
+---
+## OTP-28.5.0.10
